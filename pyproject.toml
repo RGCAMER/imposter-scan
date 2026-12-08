@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rgc-imposter-scan"
+version = "0.1.0"
+description = "Find lookalike and impersonation accounts for a brand handle across public profile pages."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Amer Omar" }]
+keywords = ["osint", "brand-protection", "impersonation", "lookalike", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.scripts]
+imposter-scan = "imposter_scan.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/RGCAMER/imposter-scan"
+Issues = "https://github.com/RGCAMER/imposter-scan/issues"
+
+[tool.setuptools]
+packages = ["imposter_scan"]
+
+[tool.setuptools.package-data]
+imposter_scan = ["data/*.json"]

@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "comment": "Platform rules for imposter-scan. Add your own platform by copying a block. Rules are checked top to bottom and the first match decides; anything that does not match is reported as unknown, never as taken.",
+  "defaults": {
+    "timeout": 10.0,
+    "retries": 2,
+    "delay": 1.0,
+    "workers": 4
+  },
+  "platforms": [
+    {
+      "name": "github",
+      "label": "GitHub",
+      "reliability": "definitive",
+      "url": "https://github.com/{handle}",
+      "handle_pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+      "max_length": 39,
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "GitHub returned 404 for this profile"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "GitHub rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "not-found-page",
+          "when": {"status": [200], "title_contains": ["Page not found"]},
+          "status": "free",
+          "reason": "GitHub served its 'Page not found' page"
+        },
+        {
+          "name": "profile",
+          "when": {"status": [200], "body_contains": ["<title>"]},
+          "status": "taken",
+          "reason": "profile page rendered (HTTP 200)"
+        }
+      ],
+      "fallback": {"reason": "unexpected GitHub response (HTTP {status})"}
+    },
+    {
+      "name": "youtube",
+      "label": "YouTube",
+      "reliability": "definitive",
+      "url": "https://www.youtube.com/@{handle}",
+      "handle_pattern": "^[A-Za-z0-9._-]{3,30}$",
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "YouTube returned 404 for this handle"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "YouTube rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "unavailable-notice",
+          "when": {
+            "status": [200],
+            "body_contains_any": [
+              "This page isn't available",
+              "This page isn’t available"
+            ]
+          },
+          "status": "free",
+          "reason": "YouTube served its 'page isn't available' notice"
+        },
+        {
+          "name": "channel-page",
+          "when": {"status": [200], "body_contains": ["ytInitialData"]},
+          "status": "taken",
+          "reason": "channel page rendered (HTTP 200)"
+        }
+      ],
+      "fallback": {"reason": "no channel data in the response (HTTP {status})"}
+    },
+    {
+      "name": "tiktok",
+      "label": "TikTok",
+      "reliability": "definitive",
+      "url": "https://www.tiktok.com/@{handle}",
+      "handle_pattern": "^[A-Za-z0-9._]{2,24}$",
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "TikTok returned 404 for this handle"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "TikTok rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "profile-payload",
+          "when": {"status": [200], "body_contains": ["\"uniqueId\":\"{handle}\""]},
+          "status": "taken",
+          "reason": "TikTok served the profile payload for @{handle}"
+        },
+        {
+          "name": "missing-account",
+          "when": {
+            "status": [200],
+            "body_contains_any": ["\"statusCode\":1022", "Couldn't find this account", "Couldn’t find this account"]
+          },
+          "status": "free",
+          "reason": "TikTok served its 'couldn't find this account' page"
+        }
+      ],
+      "fallback": {"reason": "page rendered without a profile payload (HTTP {status})"}
+    },
+    {
+      "name": "x",
+      "label": "X (Twitter)",
+      "reliability": "definitive",
+      "url": "https://x.com/{handle}",
+      "handle_pattern": "^[A-Za-z0-9_]{1,15}$",
+      "max_length": 15,
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "X returned 404 for this handle"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "X rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "does-not-exist",
+          "when": {
+            "status": [200],
+            "body_contains_any": ["This account doesn’t exist", "This account doesn't exist"]
+          },
+          "status": "free",
+          "reason": "X served its 'account doesn't exist' page"
+        },
+        {
+          "name": "profile-title",
+          "when": {"status": [200], "title_contains": ["(@{handle})"]},
+          "status": "taken",
+          "reason": "profile page rendered with @{handle} in the title"
+        },
+        {
+          "name": "no-marker",
+          "when": {"status": [200]},
+          "status": "unknown",
+          "reason": "page rendered without a profile marker"
+        }
+      ],
+      "fallback": {"reason": "unexpected X response (HTTP {status})"}
+    },
+    {
+      "name": "telegram",
+      "label": "Telegram",
+      "reliability": "definitive",
+      "url": "https://t.me/{handle}",
+      "handle_pattern": "^[A-Za-z0-9_]{5,32}$",
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "Telegram returned 404 for this username"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "Telegram rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "public-page",
+          "when": {"status": [200], "body_contains": ["tgme_page_title"]},
+          "status": "taken",
+          "reason": "public Telegram page for @{handle} exists"
+        },
+        {
+          "name": "no-page",
+          "when": {"status": [200], "body_lacks": ["tgme_page_title"]},
+          "status": "free",
+          "reason": "Telegram served a contact prompt with no page for @{handle}"
+        }
+      ],
+      "fallback": {"reason": "unexpected Telegram response (HTTP {status})"}
+    },
+    {
+      "name": "instagram",
+      "label": "Instagram",
+      "reliability": "limited",
+      "url": "https://www.instagram.com/{handle}/",
+      "handle_pattern": "^[A-Za-z0-9._]{1,30}$",
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "Instagram returned 404 for this profile"
+        },
+        {
+          "name": "rate-limited",
+          "when": {"status": [429]},
+          "status": "unknown",
+          "reason": "Instagram rate-limited the request (HTTP 429)"
+        },
+        {
+          "name": "login-wall",
+          "when": {"url_contains": ["/accounts/login"]},
+          "status": "unknown",
+          "reason": "redirected to Instagram's login wall"
+        },
+        {
+          "name": "unavailable-notice",
+          "when": {
+            "status": [200],
+            "body_contains_any": ["Sorry, this page isn't available", "Sorry, this page isn’t available"]
+          },
+          "status": "free",
+          "reason": "Instagram served its 'page isn't available' notice"
+        }
+      ],
+      "fallback": {"reason": "login wall or no public marker (HTTP {status}); Instagram rarely answers a logged-out client with a profile"}
+    },
+    {
+      "name": "facebook",
+      "label": "Facebook",
+      "reliability": "limited",
+      "url": "https://www.facebook.com/{handle}",
+      "handle_pattern": "^[A-Za-z0-9.]{5,50}$",
+      "rules": [
+        {
+          "name": "not-found",
+          "when": {"status": [404]},
+          "status": "free",
+          "reason": "Facebook returned 404 for this page"
+        },
+        {
+          "name": "login-wall",
+          "when": {"url_contains": ["/login"]},
+          "status": "unknown",
+          "reason": "redirected to Facebook's login wall"
+        },
+        {
+          "name": "unavailable-notice",
+          "when": {"status": [200], "body_contains_any": ["Page Not Found", "this page isn't available"]},
+          "status": "free",
+          "reason": "Facebook served a 'page not found' notice"
+        }
+      ],
+      "fallback": {"reason": "login wall or no public page marker (HTTP {status}); Facebook rarely answers a logged-out client with a page"}
+    }
+  ]
+}

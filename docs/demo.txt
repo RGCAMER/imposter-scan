@@ -1,0 +1,30 @@
+$ imposter-scan teamtox --include-original --platforms github,telegram,x,youtube,tiktok --max-variants 5
+PLATFORM      HANDLE                STATUS  HTTP  REASON
+------------  --------------------  ------  ----  ------------------------------------------------------------
+github        official-teamtox      FREE    404   GitHub returned 404 for this profile
+github        officialteamtox       FREE    404   GitHub returned 404 for this profile
+github        teamt0x               FREE    404   GitHub returned 404 for this profile
+github        teamtox               TAKEN   200   profile page rendered (HTTP 200)
+github        tearntox              FREE    404   GitHub returned 404 for this profile
+telegram      official_teamtox      FREE    200   Telegram served a contact prompt with no page for @official…
+telegram      officialteamtox       FREE    200   Telegram served a contact prompt with no page for @official…
+telegram      teamt0x               FREE    200   Telegram served a contact prompt with no page for @teamt0x
+telegram      teamtox               TAKEN   200   public Telegram page for @teamtox exists
+telegram      tearntox              FREE    200   Telegram served a contact prompt with no page for @tearntox
+x             officialteamtox       FREE    404   X returned 404 for this handle
+x             teamt0x               FREE    404   X returned 404 for this handle
+x             teamtox               TAKEN   200   profile page rendered with @teamtox in the title
+x             tearntox              FREE    404   X returned 404 for this handle
+youtube       official-teamtox      FREE    404   YouTube returned 404 for this handle
+youtube       official_teamtox      FREE    404   YouTube returned 404 for this handle
+youtube       officialteamtox       FREE    404   YouTube returned 404 for this handle
+youtube       teamt0x               FREE    404   YouTube returned 404 for this handle
+youtube       teamtox               TAKEN   200   channel page rendered (HTTP 200)
+youtube       tearntox              FREE    404   YouTube returned 404 for this handle
+tiktok        official_teamtox      FREE    200   TikTok served its 'couldn't find this account' page
+tiktok        officialteamtox       FREE    200   TikTok served its 'couldn't find this account' page
+tiktok        teamt0x               FREE    200   TikTok served its 'couldn't find this account' page
+tiktok        teamtox               TAKEN   200   TikTok served the profile payload for @teamtox
+tiktok        tearntox              FREE    200   TikTok served its 'couldn't find this account' page
+
+brand 'teamtox': 5 taken, 20 free, 0 unknown, 5 skipped (invalid handle), 25 checks
